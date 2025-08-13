@@ -1,0 +1,67 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model categories {
+  id   Int    @id @default(autoincrement())
+  name String
+}
+
+model comments {
+  id          Int       @id @default(autoincrement())
+  customer_id String
+  title       String
+  content     String    @db.Text
+  customers   customers @relation(fields: [customer_id], references: [id])
+
+  @@index([customer_id], map: "comments_customer_id_fkey")
+}
+
+model customers {
+  id       String     @id
+  name     String
+  email    String     @unique
+  phone    String     @unique
+  comments comments[]
+  likes    likes[]
+  wallets  wallets?
+}
+
+model likes {
+  customer_id String
+  product_id  String
+  customers   customers @relation(fields: [customer_id], references: [id])
+  products    products  @relation(fields: [product_id], references: [id])
+
+  @@id([customer_id, product_id])
+  @@index([product_id], map: "likes_product_id_fkey")
+}
+
+model products {
+  id         String  @id
+  name       String
+  price      Int
+  stock      Int
+  category   String
+  customerId String?
+  likes      likes[]
+}
+
+model sample {
+  id          String  @id
+  name        String
+  description String? @db.VarChar(255)
+  role        String? @default("user") @db.VarChar(64)
+}
+
+model wallets {
+  id          String    @id
+  balance     Int
+  customer_id String    @unique
+  customers   customers @relation(fields: [customer_id], references: [id])
+}
